@@ -1,0 +1,10 @@
+{
+  "name": "खामकर ऑटोमोबाईल सर्विस",
+  "short_name": "खामकर गॅरेज",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#123b63",
+  "lang": "mr",
+  "description": "Garage management app"
+}
