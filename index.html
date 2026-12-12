@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b63"><title>खामकर ऑटोमोबाईल सर्विस</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--blue:#123b63;--bg:#f3f6fa;--line:#dce4ed}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:#182433}
+header{background:var(--blue);color:white;padding:18px 16px;position:sticky;top:0;z-index:2}
+header h1{font-size:20px;margin:0 0 5px}header small{opacity:.85}
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:white;position:sticky;top:75px;z-index:2}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:10px 14px;background:#e8eef5;color:#123b63;font-weight:600}
+nav button.active{background:var(--blue);color:white}
+main{padding:14px;max-width:760px;margin:auto}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;box-shadow:0 2px 8px #1020300a}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#edf4fb;border-radius:12px;padding:14px}.stat b{font-size:23px;display:block;color:var(--blue)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:12px 15px;font:inherit;font-weight:650;margin-top:12px}
+button.secondary{background:#e8eef5;color:#123b63;border:0;border-radius:9px;padding:9px 12px;font:inherit}
+.item{border-top:1px solid var(--line);padding:12px 0}.muted{color:#64748b;font-size:13px}
+.photo{max-width:100%;max-height:220px;display:block;border-radius:9px;margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hide{display:none!important}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header><h1>खामकर ऑटोमोबाईल सर्विस</h1><small>Garage Management • Marathi + English</small></header>
+<nav id="nav">
+<button class="active" data-tab="home">डॅशबोर्ड</button><button data-tab="customers">ग्राहक</button>
+<button data-tab="jobs">सर्व्हिस जॉब</button><button data-tab="billing">बिलिंग</button><button data-tab="stock">स्टॉक</button>
+</nav>
+<main>
+<section id="home" class="tab">
+<div class="grid">
+<div class="stat"><b id="countCustomers">0</b>ग्राहक</div><div class="stat"><b id="countJobs">0</b>सर्व्हिस जॉब</div>
+<div class="stat"><b id="countBills">0</b>बिले</div><div class="stat"><b id="stockCount">0</b>स्टॉक आयटम</div>
+</div>
+<div class="card" style="margin-top:12px"><h2>आजचे काम</h2><div id="recent" class="muted">अजून नोंदी नाहीत.</div></div>
+<div class="card"><b>माहिती</b><p class="muted">ही आवृत्ती या मोबाईलच्या ब्राउझरमध्ये डेटा साठवते. दुसऱ्या मोबाईलवर आपोआप सिंक होत नाही. डेटा सुरक्षित ठेवण्यासाठी वेळोवेळी बॅकअप घ्या.</p><button class="secondary" onclick="exportData()">डेटा बॅकअप डाउनलोड</button></div>
+</section>
+<section id="customers" class="tab hide"><div class="card"><h2>नवीन ग्राहक</h2>
+<label>ग्राहकाचे नाव</label><input id="cname" placeholder="नाव">
+<label>मोबाईल नंबर</label><input id="cphone" inputmode="tel" placeholder="मोबाईल नंबर">
+<label>गाडी नंबर</label><input id="cvehicle" placeholder="उदा. MH12AB1234">
+<label>गाडी मॉडेल</label><input id="cmodel" placeholder="उदा. Activa / Splendor">
+<button class="primary" onclick="addCustomer()">ग्राहक सेव्ह करा</button></div><div class="card"><h2>ग्राहक यादी</h2><div id="customerList"></div></div></section>
+<section id="jobs" class="tab hide"><div class="card"><h2>नवीन सर्व्हिस जॉब</h2>
+<label>ग्राहक / गाडी</label><select id="jcustomer"></select>
+<label>कामाचे तपशील</label><textarea id="jwork" rows="3" placeholder="ऑइल बदलणे, ब्रेक सर्व्हिस..."></textarea>
+<label>मेकॅनिक</label><input id="jmechanic" placeholder="कर्मचाऱ्याचे नाव">
+<label>अंदाजित रक्कम ₹</label><input id="jamount" type="number" min="0">
+<button class="primary" onclick="addJob()">जॉब सेव्ह करा</button></div><div class="card"><h2>सर्व्हिस हिस्ट्री</h2><div id="jobList"></div></div></section>
+<section id="billing" class="tab hide"><div class="card"><h2>बिल तयार करा</h2>
+<label>ग्राहक / गाडी</label><select id="bcustomer"></select>
+<label>बिल क्रमांक</label><input id="bno" placeholder="उदा. 001">
+<label>काम / पार्ट्स</label><textarea id="bdesc" rows="3" placeholder="Service, parts details"></textarea>
+<label>एकूण रक्कम ₹</label><input id="bamount" type="number" min="0">
+<label>बिलाचा फोटो (कॅमेरा किंवा गॅलरी)</label><input id="billphoto" type="file" accept="image/*" capture="environment">
+<button class="primary" onclick="addBill()">बिल + फोटो सेव्ह करा</button></div>
+<div class="card"><h2>जुनी बिले</h2><div id="billList"></div></div></section>
+<section id="stock" class="tab hide"><div class="card"><h2>स्टॉकमध्ये पार्ट जोडा</h2>
+<label>पार्टचे नाव</label><input id="sname" placeholder="Engine oil / Brake shoe">
+<label>प्रमाण</label><input id="sqty" type="number" min="0">
+<label>दर ₹</label><input id="sprice" type="number" min="0">
+<button class="primary" onclick="addStock()">स्टॉक सेव्ह करा</button></div><div class="card"><h2>स्टॉक यादी</h2><div id="stockList"></div></div></section>
+</main>
+<script>
+const DB='KhamkarGarageDB', STORE='bills';
+let db;
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;resolve(db)};r.onerror=()=>reject(r.error)})}
+const get=(k,d=[])=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function customerLabel(c){return `${c.name} • ${c.vehicle||'गाडी नंबर नाही'} • ${c.phone||''}`}
+function refresh(){
+let cs=get('customers'),js=get('jobs'),ss=get('stock');
+countCustomers.textContent=cs.length;countJobs.textContent=js.length;countBills.textContent=get('billMeta').length;stockCount.textContent=ss.length;
+customerList.innerHTML=cs.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.vehicle)} · ${esc(c.model)} · ${esc(c.phone)}</div></div>`).join('')||'<p class="muted">ग्राहक नाहीत.</p>';
+for(let id of ['jcustomer','bcustomer']){let el=document.getElementById(id),v=el.value;el.innerHTML=cs.map(c=>`<option value="${c.id}">${esc(customerLabel(c))}</option>`).join('');if(v)el.value=v}
+jobList.innerHTML=js.slice().reverse().map(j=>`<div class="item"><b>${esc(j.customer)}</b><div>${esc(j.work)}</div><div class="muted">${esc(j.mechanic)} · ₹${j.amount} · ${j.date}</div></div>`).join('')||'<p class="muted">जॉब नाहीत.</p>';
+stockList.innerHTML=ss.map(s=>`<div class="item"><b>${esc(s.name)}</b><div class="muted">प्रमाण: ${s.qty} · दर: ₹${s.price}</div></div>`).join('')||'<p class="muted">स्टॉक रिकामा.</p>';
+recent.textContent=js.length?`${js.length} सर्व्हिस जॉब नोंदवले आहेत.`:'अजून नोंदी नाहीत.';
+renderBills();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addCustomer(){let name=cname.value.trim();if(!name)return alert('ग्राहकाचे नाव भरा');let a=get('customers');a.push({id:Date.now(),name,phone:cphone.value,vehicle:cvehicle.value,model:cmodel.value});put('customers',a);['cname','cphone','cvehicle','cmodel'].forEach(x=>document.getElementById(x).value='');refresh()}
+function addJob(){let c=get('customers').find(x=>x.id==jcustomer.value);if(!c)return alert('आधी ग्राहक जोडा');let a=get('jobs');a.push({customer:customerLabel(c),work:jwork.value,mechanic:jmechanic.value,amount:jamount.value,date:new Date().toLocaleDateString('en-IN')});put('jobs',a);jwork.value='';jmechanic.value='';jamount.value='';refresh()}
+function addStock(){if(!sname.value.trim())return alert('पार्टचे नाव भरा');let a=get('stock');a.push({name:sname.value,qty:sqty.value,price:sprice.value});put('stock',a);sname.value='';sqty.value='';sprice.value='';refresh()}
+async function addBill(){let c=get('customers').find(x=>x.id==bcustomer.value);if(!c)return alert('आधी ग्राहक जोडा');let f=billphoto.files[0],photo=null;if(f){photo=await f.arrayBuffer();photo={blob:new Blob([photo],{type:f.type}),type:f.type}}let rec={id:Date.now(),no:bno.value,customer:customerLabel(c),desc:bdesc.value,amount:bamount.value,date:new Date().toLocaleDateString('en-IN'),photo};
+await new Promise((res,rej)=>{let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rec);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+let m=get('billMeta');m.push({id:rec.id,no:rec.no,customer:rec.customer,desc:rec.desc,amount:rec.amount,date:rec.date,hasPhoto:!!photo});put('billMeta',m);
+['bno','bdesc','bamount','billphoto'].forEach(x=>document.getElementById(x).value='');refresh();alert('बिल सेव्ह झाले')}
+async function renderBills(){let meta=get('billMeta');let out=[];for(let m of meta.slice().reverse()){let rec=await new Promise(resolve=>{let r=db.transaction(STORE).objectStore(STORE).get(m.id);r.onsuccess=()=>resolve(r.result)});let img=rec?.photo?.blob?`<img class="photo" src="${URL.createObjectURL(rec.photo.blob)}" alt="बिलाचा फोटो">`:'';out.push(`<div class="item"><b>बिल ${esc(m.no||'—')} · ${esc(m.customer)}</b><div>${esc(m.desc)}</div><div class="muted">${m.date} · ₹${esc(m.amount)}</div>${img}<button class="secondary" onclick="deleteBill(${m.id})">डिलीट</button></div>`)}billList.innerHTML=out.join('')||'<p class="muted">बिले नाहीत.</p>'}
+async function deleteBill(id){if(!confirm('हे बिल डिलीट करायचे?'))return;await new Promise(res=>{let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=res});put('billMeta',get('billMeta').filter(x=>x.id!==id));refresh()}
+function exportData(){let payload={customers:get('customers'),jobs:get('jobs'),stock:get('stock'),billMeta:get('billMeta')};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khamkar-garage-backup.json';a.click();URL.revokeObjectURL(a.href)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hide'));document.getElementById(b.dataset.tab).classList.remove('hide')});
+openDB().then(refresh).catch(()=>alert('या ब्राउझरमध्ये स्टोरेज सुरू करता आले नाही.'));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
